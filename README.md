@@ -1,5 +1,6 @@
 # Mohd Zain Portfolio
 ![GNOST score](.gnost/badge.svg)
+![Version](https://img.shields.io/badge/version-v3.2.0-blue)
 
 Personal portfolio website showcasing professional work, projects, research, and blog posts.
 
@@ -31,15 +32,13 @@ npm test           # vitest
 ```
 
 ## Build and deploy
-nginx serves the **committed** `build/` folder directly, so nothing is built on the server.
+`build/` is not committed. GitHub Actions builds and deploys it:
 
-```bash
-npm run build      # sitemap -> typecheck -> vite build (outputs to build/)
-git add build && git commit
-git push origin main   # GitHub Action runs `git pull` on the server
-```
+- **CI** (`.github/workflows/ci.yml`) runs typecheck, lint, tests and build on every push and pull request.
+- **Release** (`.github/workflows/release.yml`) runs when a PR is merged into `main`:
+  version (next minor tag, e.g. v3.3.0 -> v3.4.0, plus a GitHub release) -> build -> deploy (rsync `build/` to the server) -> update the version badge above.
 
-nginx needs the SPA fallback: `try_files $uri $uri/ /index.html;`
+nginx serves `build/` on the server and needs the SPA fallback: `try_files $uri $uri/ /index.html;`
 
 ## Project layout
 ```

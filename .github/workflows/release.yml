@@ -1,0 +1,103 @@
+name: Release
+
+# Runs when a pull request is merged into main (the merge is a push to main):
+#   version -> build -> deploy -> update badge
+# Direct pushes to main should be blocked with branch protection so only merged PRs get here.
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.bump.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Bump minor version (v3.3.0 -> v3.4.0)
+        id: bump
+        run: |
+          latest=$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' | sort -V | tail -n1)
+          latest=${latest:-v0.0.0}
+          IFS=. read -r major minor _ <<< "${latest#v}"
+          tag="v${major}.$((minor + 1)).0"
+          echo "previous=$latest new=$tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          git tag "$tag" "${{ github.sha }}"
+          git push origin "$tag"
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ steps.bump.outputs.tag }}" --generate-notes --title "${{ steps.bump.outputs.tag }}"
+
+  build:
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.tag }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build
+          path: build/
+          if-no-files-found: error
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://mohdzain.com
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: build
+          path: build/
+      - name: Upload build to the server
+        env:
+          SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          HOST: ${{ secrets.HOST }}
+          USERNAME: ${{ secrets.USERNAME }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts
+          rsync -az --delete -e "ssh -i ~/.ssh/id_deploy" \
+            build/ "$USERNAME@$HOST:mohdzain.com/mohdzain.com/build/"
+
+  badge:
+    needs: [version, deploy]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Update version badge in README
+        env:
+          TAG: ${{ needs.version.outputs.tag }}
+        run: |
+          badge="![Version](https://img.shields.io/badge/version-${TAG}-blue)"
+          sed -i "s|^!\[Version\](.*)$|${badge}|" README.md
+          if git diff --quiet; then echo "badge already current"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "docs: update version badge to ${TAG} [skip ci]"
+          git push origin main
