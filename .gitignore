@@ -24,3 +24,6 @@ yarn-error.log*
 
 # local theme demos / scratch output
 .cache/
+
+# build output (built and deployed by GitHub Actions)
+/build

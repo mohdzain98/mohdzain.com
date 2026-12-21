@@ -17,6 +17,9 @@ interface Achievement {
   detail: string;
   art: "trophy" | "medal";
   href?: string;
+  /** Opens in a new tab (e.g. a Credly badge). */
+  external?: boolean;
+  linkLabel?: string;
 }
 
 const ACHIEVEMENTS: Achievement[] = [
@@ -48,6 +51,21 @@ const ACHIEVEMENTS: Achievement[] = [
     detail:
       "Paper Computer Science and Information Technology (CS) conducted by IIT Kharagpur.",
     art: "medal",
+  },
+  {
+    icon: "medal",
+    highlight: "Certified",
+    tag: "Anthropic Certification",
+    title: "Claude Certified Architect - Foundations",
+    subtitle: "Anthropic | Verified on Credly",
+    summary:
+      "Earned the Claude Certified Architect - Foundations credential from Anthropic.",
+    detail:
+      "Validates foundational skills in architecting solutions with Claude.",
+    art: "medal",
+    href: "https://www.credly.com/badges/ef69c7cc-33ad-4c63-a22d-6e38c29ae934/public_url",
+    external: true,
+    linkLabel: "View Badge",
   },
 ];
 
@@ -165,9 +183,11 @@ function AchievementCard({ a }: { a: Achievement }) {
           <Icon name={a.icon} className="size-4" />
           {a.highlight}
         </span>
-        <span className="bg-muted text-foreground/80 inline-flex items-center rounded-full px-3.5 py-1.5 text-sm font-semibold">
-          {a.tag}
-        </span>
+        {a.tag && (
+          <span className="bg-muted text-foreground/80 inline-flex items-center rounded-full px-3.5 py-1.5 text-sm font-semibold">
+            {a.tag}
+          </span>
+        )}
       </div>
 
       <h3 className="text-foreground m-0 text-lg leading-tight font-extrabold">
@@ -193,9 +213,16 @@ function AchievementCard({ a }: { a: Achievement }) {
       {a.href && (
         <div className="mt-auto pt-6">
           <Button asChild size="sm" className="rounded-lg px-5 text-base">
-            <Link to={a.href}>
-              View Details <ArrowRight className="size-4" />
-            </Link>
+            {a.external ? (
+              <a href={a.href} target="_blank" rel="noopener noreferrer">
+                {a.linkLabel ?? "View Details"}{" "}
+                <ArrowRight className="size-4" />
+              </a>
+            ) : (
+              <Link to={a.href}>
+                View Details <ArrowRight className="size-4" />
+              </Link>
+            )}
           </Button>
         </div>
       )}

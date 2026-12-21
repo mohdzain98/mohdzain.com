@@ -113,6 +113,40 @@ const Head = () => {
         },
       );
 
+      // Pills orbit the core on the hexagon ring (kept upright); the faint
+      // outline and spokes rotate with them so everything stays connected.
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const field = headRef.current?.querySelector<HTMLElement>(".hex-field");
+        const pills = gsap.utils.toArray<HTMLElement>(".float-badge");
+        if (field && pills.length) {
+          const cx = field.offsetWidth / 2;
+          const cy = field.offsetHeight / 2;
+          const ring = pills.map((el) => {
+            const dx = el.offsetLeft - cx;
+            const dy = el.offsetTop - cy;
+            return { r: Math.hypot(dx, dy), a0: Math.atan2(dy, dx) };
+          });
+          const orbit = { deg: 0 };
+          gsap.to(orbit, {
+            deg: 360,
+            duration: 48,
+            ease: "none",
+            repeat: -1,
+            onUpdate: () => {
+              const rad = (orbit.deg * Math.PI) / 180;
+              pills.forEach((el, i) => {
+                const { r, a0 } = ring[i];
+                gsap.set(el, {
+                  x: r * Math.cos(a0 + rad) - r * Math.cos(a0),
+                  y: r * Math.sin(a0 + rad) - r * Math.sin(a0),
+                });
+              });
+              gsap.set(".hex-outline", { rotation: orbit.deg });
+            },
+          });
+        }
+      }
+
       // Cursor blink
       gsap.to(cursorRef.current, {
         opacity: 0,
@@ -191,7 +225,15 @@ const Head = () => {
               multi-agent orchestration using <strong>LangGraph</strong> and{" "}
               <strong>MLflow</strong>. <br></br>Currently working as an{" "}
               <strong>FDE</strong> on a use case for a CPG client, end to end
-              from development to deployment.
+              from development to deployment. Certified as a{" "}
+              <a
+                href="https://www.credly.com/badges/ef69c7cc-33ad-4c63-a22d-6e38c29ae934/public_url"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <strong>Claude Certified Architect</strong>
+              </a>{" "}
+              (Foundations) by Anthropic.
               <span className="head-edu">
                 M.Tech · Data Analytics · IIT (ISM) Dhanbad
               </span>

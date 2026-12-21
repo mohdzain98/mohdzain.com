@@ -11,13 +11,12 @@ npm test           # vitest (jsdom)
 npm run build      # sitemap -> typecheck -> vite build -> build/
 npm run preview    # serve build/ on :4173
 ```
-Before finishing a change: typecheck, lint, test, then build.
+Before finishing a change: typecheck, lint, test, then build (to verify only; do not commit `build/`).
 
 ## Deploy (important)
-- nginx serves the **committed** `build/` folder. Nothing is built on the server.
-- After changing app code, run `npm run build` and commit `build/` (preferably as a separate `build:` commit).
-- GitHub Action on push to `main` only runs `git pull` on the server.
-- SPA fallback is required in nginx: `try_files $uri $uri/ /index.html;`
+- `build/` is **not** committed (gitignored). Never commit it.
+- CI (`ci.yml`) checks every push/PR. Merging a PR into `main` runs `release.yml`: version tag (next minor) -> build -> rsync `build/` to the server -> update the README version badge.
+- nginx serves `build/` on the server. SPA fallback is required: `try_files $uri $uri/ /index.html;`
 
 ## Layout
 ```

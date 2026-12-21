@@ -57,7 +57,10 @@ export default function Navbar() {
     <header
       id="nav"
       className={cn(
-        "bg-(--hero-bg)/90 sticky top-0 z-50 border-b backdrop-blur-md transition-shadow",
+        "sticky top-0 z-50 border-b backdrop-blur-xl backdrop-saturate-150 transition-shadow",
+        // Translucent so scrolled content shows blurred behind. Home matches
+        // the tinted hero; inner pages use the plain page color.
+        onHome ? "bg-(--hero-bg)/55" : "bg-background/55",
         scrolled && "shadow-sm",
       )}
     >
