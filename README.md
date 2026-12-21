@@ -1,6 +1,6 @@
 # Mohd Zain Portfolio
 ![GNOST score](.gnost/badge.svg)
-![Version](https://img.shields.io/badge/version-v3.1.0-blue)
+![Version](https://img.shields.io/badge/version-v3.2.0-blue)
 
 Personal portfolio website showcasing professional work, projects, research, and blog posts.
 
