@@ -191,7 +191,15 @@ const Head = () => {
               multi-agent orchestration using <strong>LangGraph</strong> and{" "}
               <strong>MLflow</strong>. <br></br>Currently working as an{" "}
               <strong>FDE</strong> on a use case for a CPG client, end to end
-              from development to deployment.
+              from development to deployment. Certified as a{" "}
+              <a
+                href="https://www.credly.com/badges/ef69c7cc-33ad-4c63-a22d-6e38c29ae934/public_url"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <strong>Claude Certified Architect</strong>
+              </a>{" "}
+              (Foundations) by Anthropic.
               <span className="head-edu">
                 M.Tech · Data Analytics · IIT (ISM) Dhanbad
               </span>

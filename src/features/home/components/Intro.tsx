@@ -2,13 +2,24 @@ import { buttonVariants } from "@/components/ui/button";
 import { withAlpha } from "@/lib/color";
 import { Icon } from "@/components/icons/Icon";
 import asset_mypic from "@/assets/mypic.webp";
+import claudeBadge from "@/assets/claude_badge.webp";
 import { useEffect, useRef } from "react";
 import "@/features/home/styles/intro.css";
 import { useMediaQuery } from "react-responsive";
 import { Link } from "react-router-dom";
 import { gsap } from "gsap";
 
-const aboutItems = [
+interface AboutItem {
+  /** Icon registry slug; ignored when `image` is set. */
+  icon: string;
+  /** Optional image used in place of the icon (e.g. a certification badge). */
+  image?: string;
+  label: string;
+  sub: string;
+  accent: string;
+}
+
+const aboutItems: AboutItem[] = [
   {
     icon: "graduation-cap",
     label: "M.Tech · Data Analytics",
@@ -20,6 +31,13 @@ const aboutItems = [
     label: "B.Tech · CSE",
     sub: "Uttarakhand Technical University",
     accent: "#198754",
+  },
+  {
+    icon: "medal",
+    image: claudeBadge,
+    label: "Claude Certified Architect",
+    sub: "Foundations · Anthropic",
+    accent: "#d97757",
   },
 ];
 
@@ -114,7 +132,17 @@ const Intro = () => {
                     flexShrink: 0,
                   }}
                 >
-                  <Icon name={item.icon} className="size-[1em]" />
+                  {item.image ? (
+                    <img
+                      src={item.image}
+                      alt=""
+                      width={26}
+                      height={26}
+                      className="size-[26px] object-contain"
+                    />
+                  ) : (
+                    <Icon name={item.icon} className="size-[1em]" />
+                  )}
                 </div>
                 <div>
                   <div
