@@ -13,20 +13,11 @@ const ACCENTS = ["var(--primary)", "#7c3aed", "#0d9488"];
 const accentText = (c: string) =>
   `color-mix(in srgb, ${c} 78%, var(--foreground))`;
 
-/** Soft colored washes instead of flat grey. */
-const SECTION_BG: React.CSSProperties = {
-  background: [
-    "radial-gradient(55% 90% at 0% 0%, color-mix(in srgb, var(--primary) 13%, transparent), transparent 72%)",
-    "radial-gradient(50% 80% at 100% 100%, color-mix(in srgb, #7c3aed 11%, transparent), transparent 72%)",
-    "var(--page-bg-alt)",
-  ].join(", "),
-};
-
 export default function IndustryPreview() {
   const items = latestWork;
 
   return (
-    <div id="experience" className="px-4 py-12 lg:px-[9%]" style={SECTION_BG}>
+    <div id="experience" className="bg-(--page-bg-alt) px-4 py-12 lg:px-[9%]">
       <div className="container mx-auto mt-6 px-4 md:px-2">
         <SectionHeader
           title="Industry"
@@ -48,9 +39,7 @@ export default function IndustryPreview() {
                 <div className="relative mb-4 flex items-center gap-3.5">
                   <div
                     className="hidden size-11 shrink-0 items-center justify-center rounded-xl text-white md:flex"
-                    style={{
-                      background: `linear-gradient(135deg, ${accent}, color-mix(in srgb, ${accent} 70%, #000))`,
-                    }}
+                    style={{ background: accent }}
                   >
                     <Icon name={item.icon} className="size-5" />
                   </div>
